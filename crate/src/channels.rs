@@ -419,7 +419,7 @@ pub fn selective_hue_rotate(
 
         let sim = color_sim(ref_lab, px_lab);
         if sim > 0 && sim < 40 {
-            let color = Srgba::new(px[0] as f32, px[1] as f32, px[2] as f32, 255.0);
+            let color = Srgba::new(r_val, g_val, b_val, 1.0);
             let hue_rotated_color = Lch::from_color(color).shift_hue(degrees);
 
             let final_color: Srgba =

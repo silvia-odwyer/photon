@@ -168,6 +168,45 @@ mod test {
     }
 
     #[test]
+    fn test_selective_hue_rotate_zero_degrees_bypass() {
+        let width = 2;
+        let height = 2;
+        // Three pixels close to the reference colour, and one that is far from it.
+        let raw_pix = vec![
+            200, 120, 30, 255, 190, 125, 40, 255, 210, 115, 25, 128, 20, 40, 200, 255,
+        ];
+        let correct_pix = raw_pix.clone();
+
+        let mut photon_image = PhotonImage::new(raw_pix, width, height);
+        selective_hue_rotate(&mut photon_image, Rgb::new(200, 120, 30), 0.0);
+        let photon_result: ImageBuffer<image::Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_raw(width, height, photon_image.get_raw_pixels())
+                .expect("Test failed");
+        let correct_image: ImageBuffer<image::Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_raw(width, height, correct_pix).expect("Test failed");
+        imageproc::assert_pixels_eq_within!(photon_result, correct_image, 1);
+    }
+
+    #[test]
+    fn test_selective_hue_rotate_180_degrees() {
+        let width = 2;
+        let height = 1;
+        // The first pixel matches the reference colour, the second one does not.
+        let raw_pix = vec![200, 120, 30, 255, 20, 40, 200, 255];
+        // sRGB (200, 120, 30) rotated by 180 degrees in LCh is sRGB (0, 156, 240).
+        let correct_pix = vec![0, 156, 240, 255, 20, 40, 200, 255];
+
+        let mut photon_image = PhotonImage::new(raw_pix, width, height);
+        selective_hue_rotate(&mut photon_image, Rgb::new(200, 120, 30), 180.0);
+        let photon_result: ImageBuffer<image::Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_raw(width, height, photon_image.get_raw_pixels())
+                .expect("Test failed");
+        let correct_image: ImageBuffer<image::Rgba<u8>, Vec<u8>> =
+            ImageBuffer::from_raw(width, height, correct_pix).expect("Test failed");
+        imageproc::assert_pixels_eq_within!(photon_result, correct_image, 1);
+    }
+
+    #[test]
     fn test_hsluv_bypass() {
         let width = 4;
         let height = 4;
