@@ -8,6 +8,7 @@ mod test {
     use crate::colour_spaces::*;
     use crate::corrections::*;
     use crate::effects::{bayer_dither, vignette};
+    use crate::multiple::blend;
     use crate::noise::film_grain;
     use crate::transform::{resample, seam_carve};
     use crate::PhotonImage;
@@ -1407,6 +1408,27 @@ mod test {
 
             assert_eq!(img.raw_pixels, original);
         }
+    }
+
+    #[test]
+    fn test_blend_with_larger_second_image() {
+        // A 2x2 white image, and a 3x3 image in which every pixel is different.
+        let img_pix = vec![255; 2 * 2 * 4];
+        let img2_pix = vec![
+            10, 20, 30, 255, 40, 50, 60, 255, 70, 80, 90, 255, 100, 110, 120, 255, 130,
+            140, 150, 255, 160, 170, 180, 255, 190, 200, 210, 255, 220, 230, 240, 255,
+            250, 5, 15, 255,
+        ];
+        // Multiplying by white keeps the pixel of the second image
+        // which is at the same (x, y) position.
+        let correct_pix = vec![
+            10, 20, 30, 255, 40, 50, 60, 255, 100, 110, 120, 255, 130, 140, 150, 255,
+        ];
+
+        let mut img = PhotonImage::new(img_pix, 2, 2);
+        let img2 = PhotonImage::new(img2_pix, 3, 3);
+        blend(&mut img, &img2, "multiply");
+        assert_eq!(img.get_raw_pixels(), correct_pix);
     }
 
     // ============================================

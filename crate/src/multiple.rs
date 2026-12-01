@@ -86,11 +86,15 @@ pub fn blend(
             src_pixels[i + 2],
             src_pixels[i + 3],
         ];
+        // The second image may be wider than the first one, so the pixel at the
+        // same (x, y) position is at a different offset in its buffer.
+        let (x, y) = (i / 4 % width as usize, i / 4 / width as usize);
+        let i2 = (y * width2 as usize + x) * 4;
         let px_data2 = [
-            src2_pixels[i],
-            src2_pixels[i + 1],
-            src2_pixels[i + 2],
-            src2_pixels[i + 3],
+            src2_pixels[i2],
+            src2_pixels[i2 + 1],
+            src2_pixels[i2 + 2],
+            src2_pixels[i2 + 3],
         ];
 
         let color = LinSrgba::new(
