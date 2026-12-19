@@ -1293,6 +1293,24 @@ mod test {
     }
 
     #[test]
+    fn test_primary_thresholds_each_pixel_and_preserves_alpha() {
+        let pixels = vec![128, 12, 129, 239, 230, 128, 0, 0, 10, 129, 128, 65];
+        let expected = [0, 0, 255, 239, 255, 0, 0, 0, 0, 255, 0, 65];
+        let mut img = PhotonImage::new(pixels, 3, 1);
+
+        primary(&mut img);
+
+        assert_eq!(img.raw_pixels, expected);
+    }
+
+    #[test]
+    fn test_primary_empty_image() {
+        let mut img = PhotonImage::new(Vec::new(), 0, 0);
+        primary(&mut img);
+        assert!(img.raw_pixels.is_empty());
+    }
+
+    #[test]
     fn test_primary_preserves_dimensions() {
         let width = 4;
         let height = 4;
