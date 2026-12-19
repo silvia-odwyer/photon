@@ -316,34 +316,10 @@ pub fn halftone(photon_image: &mut PhotonImage) {
 /// ```
 #[cfg_attr(feature = "enable_wasm", wasm_bindgen)]
 pub fn primary(img: &mut PhotonImage) {
-    let end = img.raw_pixels.len() - 4;
-
-    for i in (0..end).step_by(4) {
-        let mut r_val = img.raw_pixels[0];
-        let mut g_val = img.raw_pixels[1];
-        let mut b_val = img.raw_pixels[2];
-
-        if r_val > 128 {
-            r_val = 255;
-        } else {
-            r_val = 0;
+    for pixel in img.raw_pixels.chunks_mut(4) {
+        for channel in pixel.iter_mut().take(3) {
+            *channel = if *channel > 128 { 255 } else { 0 };
         }
-
-        if g_val > 128 {
-            g_val = 255;
-        } else {
-            g_val = 0;
-        }
-
-        if b_val > 128 {
-            g_val = 255;
-        } else {
-            b_val = 0;
-        }
-
-        img.raw_pixels[i] = r_val;
-        img.raw_pixels[i + 1] = g_val;
-        img.raw_pixels[i + 2] = b_val;
     }
 }
 
