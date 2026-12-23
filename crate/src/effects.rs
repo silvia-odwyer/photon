@@ -1106,7 +1106,7 @@ pub fn normalize(photon_image: &mut PhotonImage) {
             buf[i] = (((r - min_r) * 255) / delta_r) as u8;
         }
 
-        if delta_b > 0 {
+        if delta_g > 0 {
             buf[i + 1] = (((g - min_g) * 255) / delta_g) as u8;
         }
 

@@ -1092,6 +1092,19 @@ mod test {
     }
 
     #[test]
+    fn test_normalize_flat_channel() {
+        // Green is the same everywhere, red and blue are not.
+        let mut img = PhotonImage::new(vec![50, 90, 50, 255, 200, 90, 200, 255], 2, 1);
+        normalize(&mut img);
+        assert_eq!(img.raw_pixels, [0, 90, 0, 255, 255, 90, 255, 255]);
+
+        // Blue is the same everywhere, red and green are not.
+        let mut img = PhotonImage::new(vec![50, 50, 90, 255, 200, 200, 90, 255], 2, 1);
+        normalize(&mut img);
+        assert_eq!(img.raw_pixels, [0, 0, 90, 255, 255, 255, 90, 255]);
+    }
+
+    #[test]
     fn test_adjust_contrast_preserves_dimensions() {
         let width = 4;
         let height = 1;
